@@ -166,7 +166,7 @@ fieldset.dependent:disabled { opacity: 0.55; }
   background: linear-gradient(100deg, #e3eaf5 30%, #f2f6fc 50%, #e3eaf5 70%); background-size: 220% 100%;
   animation: shimmer 1.4s linear infinite;
 }
-.skeleton.inline { display: inline-block; width: 150px; height: 1.1em; vertical-align: middle; }
+.skeleton.inline { display: inline-block; width: 120px; max-width: 100%; min-width: 48px; flex-shrink: 1; height: 1.1em; vertical-align: middle; }
 .loading-state { flex-direction: column; gap: 24px; min-height: 280px; padding: 36px 0; color: #4d5d77; font-size: 1rem; }
 .skeleton-stack { width: min(560px, 100%); display: flex; flex-direction: column; gap: 14px; }
 .skeleton-stack .skeleton:nth-child(1) { width: 55%; height: 28px; }
@@ -266,6 +266,7 @@ fieldset.dependent:disabled { opacity: 0.55; }
 
 /* ── Выбор теста ──────────────────────────────────────────────────────────── */
 .setup-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; }
+.setup-layout > *, .test-layout > * { min-width: 0; }
 .form-panel { padding: 40px; border-radius: 26px; }
 .section-label { font-size: 1.25rem; font-weight: 700; color: var(--ink); gap: 14px; margin-bottom: 22px; }
 .section-label > span { width: 36px; height: 36px; font-size: 1rem; font-weight: 700; background: var(--blue); color: #fff; }
@@ -298,7 +299,7 @@ fieldset.dependent:disabled { opacity: 0.55; }
 .switch > span { width: 24px; height: 24px; box-shadow: 0 2px 5px rgb(28 47 78 / 0.3); transition: transform 0.35s var(--ease-spring); }
 .switch.on > span { transform: translateX(22px); }
 .setup-footer { padding-top: 28px; margin-top: 18px; gap: 18px; }
-.setup-footer > span { font-size: 1rem; color: #3f5070; font-weight: 500; gap: 10px; }
+.setup-footer > span { flex-wrap: wrap; min-width: 0; font-size: 1rem; color: #3f5070; font-weight: 500; gap: 10px; }
 .setup-footer .button { min-height: 58px; padding: 14px 32px; font-size: 1.0625rem; }
 .consent-note { font-size: 0.875rem; color: #55657d; line-height: 1.6; margin-top: 18px; }
 .consent-note a { color: var(--blue); }
