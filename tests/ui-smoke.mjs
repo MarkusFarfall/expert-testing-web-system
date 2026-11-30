@@ -50,12 +50,36 @@ try{
   await page.goto(base+'/admin/');await expect(page.locator('.error-box[role=alert]')).toContainText('Синтетический сбой');
   override=null;await page.getByRole('button',{name:'Повторить',exact:true}).click();await expect(page.getByRole('heading',{name:'Панель администратора'})).toBeVisible();
  });
- await check('switching exam never displays the previous bank while loading',async()=>{
+ await check('switching exam keeps the form in place and never allows starting on stale data',async()=>{
   await page.goto(base+'/testing/');await expect(page.locator('#exam-select')).toHaveValue('1');
+  await page.locator('#full-name').fill('Иванов Иван Иванович');
+  const start=page.getByRole('button',{name:'Начать тест',exact:false});await expect(start).toBeEnabled();
   let release;const wait=new Promise(resolve=>release=resolve);
   override=async(route,path)=>{if(path==='overview?examId=2'){await wait;await route.fulfill({contentType:'application/json',body:JSON.stringify(await fixture(path))});return true;}return false;};
-  await page.locator('#exam-select').selectOption('2');await expect(page.getByText('Загружаем выбранный тест…')).toBeVisible();await expect(page.getByRole('button',{name:'Начать тест',exact:false})).toHaveCount(0);
-  release();await expect(page.locator('#exam-select')).toHaveValue('2');override=null;
+  await page.locator('#exam-select').selectOption('2');
+  await expect(page.getByText('Загружаем выбранный тест…')).toBeVisible();
+  await expect(page.locator('#full-name')).toHaveValue('Иванов Иван Иванович');
+  await expect(page.locator('#exam-select')).toBeVisible();
+  await expect(page.locator('.exam-chips')).toContainText('вопрос');
+  await expect(start).toBeDisabled();
+  release();await expect(page.locator('#exam-select')).toHaveValue('2');
+  await expect(start).toBeEnabled();await expect(page.getByText('Загружаем выбранный тест…')).toHaveCount(0);override=null;
+ });
+ await check('results filters apply on change without replacing the page',async()=>{
+  await page.goto(base+'/results/');await expect(page.locator('.admin-metrics')).toBeVisible();
+  let release;const wait=new Promise(resolve=>release=resolve);
+  override=async(route,path)=>{if(path.startsWith('results?')&&path.includes('exam=2')){await wait;await route.fulfill({contentType:'application/json',body:JSON.stringify(await fixture(path))});return true;}return false;};
+  await page.getByLabel('Фильтр по тесту').selectOption('2');
+  await expect(page.locator('.updating-bar')).toBeVisible();await expect(page.locator('.admin-metrics')).toBeVisible();
+  release();await expect(page.locator('.updating-bar')).toHaveCount(0);override=null;
+ });
+ await check('keyboard: digits choose an answer, arrows move between questions',async()=>{
+  fixture=createFixture();await page.goto(base+`/test/?id=${attemptId}`);await expect(page.locator('.answer-choice').first()).toBeVisible();
+  await page.keyboard.press('1');await expect(page.locator('.answer-choice.chosen')).toHaveCount(1);
+  await expect(page.getByText('Ответ сохранён на сервере')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Далее'})).toBeEnabled();
+  await page.keyboard.press('ArrowRight');await expect(page.locator('.progress-top')).toContainText('Вопрос 2');
+  await page.keyboard.press('ArrowLeft');await expect(page.locator('.progress-top')).toContainText('Вопрос 1');
  });
  await check('retake preserves exam ID',async()=>{
   await page.goto(base+`/results/view/?id=${resultId}`);await expect(page.getByRole('heading',{name:'Результат тестирования',exact:true})).toBeVisible();
