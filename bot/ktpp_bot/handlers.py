@@ -166,7 +166,7 @@ class Bot:
                 return notice + [self.send("Заявка отправлена владельцу ⏳ Доступ откроют — и я сразу напишу.", None, chat_id)]
             return [self.send("🔒 Доступа нет. Напишите /start — отправлю заявку владельцу.", None, chat_id)]
         if text.startswith("/id"):
-            return [self.send(f"🆔 Ваш chat id: <code>{chat_id}</code>\n👤 Юзернейм: @{username or '— нет —'}", self.keyboard_for(chat_id), chat_id=chat_id)]
+            return [self.send(f"🆔 Ваш chat id: <code>{chat_id}</code>\n👤 Юзернейм: @{escape(username) if username else '— нет —'}", self.keyboard_for(chat_id), chat_id=chat_id)]
         if text.startswith("/access") or text.startswith("/allow") or text.startswith("/deny"):
             return self.access_command(chat_id, text, sender)
         if text.startswith("/start"):
@@ -259,7 +259,7 @@ class Bot:
                 return [ack, self.send("Заявка уже обработана. Обновите список доступа.", keyboard_access(self), chat_id)]
             self.save_requests(pending)
             self.add_access(value.get("username", ""), target, "", True)
-            who = f"@{value.get('username')}" if value.get("username") else (value.get("name") or target)
+            who = escape(f"@{value.get('username')}" if value.get("username") else (value.get("name") or target))
             actions.append(self.edit_or_send(chat_id, message_id, f"✅ Доступ открыт: {who}.", keyboard_access(self)))
             actions.append(self.send("✅ Доступ открыт. Добро пожаловать в пульт КТПП!", keyboard_menu(False), target))
         elif data.startswith("ap:deny:"):
@@ -350,14 +350,14 @@ class Bot:
                 self.remove_access(username=row.get("username"), chat_id=row.get("id"))
                 pending = {k: v for k, v in self.requests().items() if str(k) != str(row.get("id"))}
                 self.save_requests(pending)
-                return [self.send(f"✖️ Доступ @{row.get('username') or row.get('id')} закрыт.", keyboard_menu(True))]
+                return [self.send(f"✖️ Доступ @{escape(row.get('username') or row.get('id'))} закрыт.", keyboard_menu(True))]
             note = " ".join(parts[2:])
             notify = "notify" in [p.lower() for p in parts]
             self.add_access("" if str(target).isdigit() else target, target if str(target).isdigit() else None, note, notify)
             pending = self.requests()
             pending.pop(str(chat_id), None)
             self.save_requests(pending)
-            return [self.send(f"✅ @{self.norm_username(target)} добавлен{' (с уведомлениями)' if notify else ''}.\n"
+            return [self.send(f"✅ @{escape(self.norm_username(target))} добавлен{' (с уведомлениями)' if notify else ''}.\n"
                               "Человек получит доступ, когда напишет боту /start — вход по @юзернейму, id запомню автоматически.",
                               keyboard_menu(True))]
         return [self.send(self.access_card(), keyboard_access(self), chat_id)]
@@ -372,7 +372,7 @@ class Bot:
             lines.append("<b>Доверенные</b> (вход по @юзернейму):")
             for row in rows:
                 mark = "🔔" if row.get("notify", True) else "🔕"
-                lines.append(f"• {mark} @{row.get('username') or '—'}"
+                lines.append(f"• {mark} @{escape(row.get('username') or '—')}"
                              + (f" · id <code>{row.get('id')}</code>" if row.get("id") else " · ждём /start")
                              + (f" · {escape(row.get('note'))}" if row.get("note") else ""))
         else:
@@ -380,8 +380,8 @@ class Bot:
         if pending:
             lines += ["", f"⏳ <b>Заявки</b>: {len(pending)}"]
             for value in pending.values():
-                who = f"@{value.get('username')}" if value.get("username") else value.get("name") or "без имени"
-                lines.append(f"• {who} · {value.get('at', '')}")
+                who = escape(f"@{value.get('username')}" if value.get("username") else value.get("name") or "без имени")
+                lines.append(f"• {who} · {escape(value.get('at', ''))}")
         lines += ["", "Добавить: <code>/allow @username</code> (с уведомлениями: <code>/allow @username notify</code>)",
                   "Закрыть доступ: <code>/deny @username</code>"]
         return "\n".join(lines)
