@@ -2,6 +2,7 @@ import {chromium, expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {createFixture, attemptId, resultId} from './fixtures.mjs';
+import {checkSidebar} from './sidebar.mjs';
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3000';
 if(!['localhost','127.0.0.1'].includes(new URL(base).hostname))throw Error('UI regression suite requires an isolated local preview.');
 await fs.mkdir('.artifacts/ui',{recursive:true});
@@ -10,6 +11,7 @@ const context=await browser.newContext({viewport:{width:1440,height:1000},servic
 const page=await context.newPage();page.setDefaultTimeout(12000);
 let fixture=createFixture(), override=null;const errors=[],requests=[];
 page.on('pageerror',e=>errors.push(e.message));
+context.on('page',other=>other.on('pageerror',e=>errors.push(e.message)));
 await context.route('**/*',async route=>{
  const req=route.request(),url=new URL(req.url());
  if(url.origin!==new URL(base).origin){requests.push(req.url());await route.abort();return;}
@@ -33,6 +35,7 @@ try{
    });
   }
  }
+ await checkSidebar({page,context,base,check});
  await page.setViewportSize({width:390,height:844});
  await check('mobile drawer: focus trap, escape, inert closed navigation',async()=>{
   await page.goto(base+'/');await expect(page.locator('h1').first()).toBeVisible();
