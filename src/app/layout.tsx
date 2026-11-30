@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Shell } from "@/components/shell";
 import { PwaRegister } from "@/components/pwa";
 import "./globals.css";
+import "./refresh.css";
 
 export const metadata: Metadata = {
   title: { default: "Экспертиза КТПП — тестирование экспертов", template: "%s | Экспертиза КТПП" },
