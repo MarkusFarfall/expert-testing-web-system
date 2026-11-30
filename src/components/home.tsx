@@ -17,7 +17,11 @@ export function Home({ overview }: { overview: Overview }) {
   return <div className="home-page">
     <section className="hero">
       <div className="hero-copy"><div className="hero-eyebrow"><span/>Система «Экспертиза КТПП»</div><h1>Ваши знания —<br/><span>основа экспертизы.</span></h1><p>Профессиональная подготовка и проверка знаний<br className="desktop-break"/> экспертов Союза «Калининградская торгово-промышленная палата».</p><div className="hero-actions"><Link className="button primary" href="/testing">Начать тестирование<ArrowUpRight size={20}/></Link><a className="hero-more" href="#how-it-works">О платформе<ArrowRight size={16}/></a></div><div className="hero-benefits"><span><UserRound size={17}/>Без регистрации и пароля</span><span><Zap size={17}/>Мгновенный результат</span></div></div>
-      <div className="hero-art"><span className="hero-location"><MapPin size={14}/>Калининград</span><Architecture/><span className="architecture-caption"><span/>Традиции. Знания. Развитие.<span/></span></div>
+      <div className="hero-art"><span className="hero-location"><MapPin size={14}/>Калининград</span><Architecture/><div className="hero-chips" aria-hidden="true">
+        <div className="hero-chip chip-score"><span className="chip-ring"><strong>92%</strong></span><div><b>Отличный результат</b><small>Разбор ошибок готов</small></div></div>
+        <div className="hero-chip chip-progress"><small>Вопрос 7 из 20</small><span className="chip-bar"><i/></span></div>
+        <div className="hero-chip chip-saved"><Check size={16}/>Ответ сохранён</div>
+      </div><span className="architecture-caption"><span/>Традиции. Знания. Развитие.<span/></span></div>
     </section>
     <section className="metrics-grid" aria-label="Платформа в цифрах">{metrics.map((metric) => <div className="metric-card" key={metric.label}><div><strong><CountUp value={metric.value}/></strong><span>{metric.label}</span></div><span className="metric-icon"><metric.icon size={26} strokeWidth={1.6}/></span></div>)}</section>
     <section className="modes-section" id="test-modes"><div className="section-heading"><div><h2>Выберите свой формат</h2><p>Готовьтесь в удобном темпе или проверьте знания в формате экзамена.</p></div><Link className="subtle-link" href="/help"><CircleHelp size={15}/>Как это работает</Link></div>
