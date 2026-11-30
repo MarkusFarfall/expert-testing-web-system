@@ -77,6 +77,59 @@ try {
     const backups=await call("admin/backups","GET",undefined,visitor,true);assert(backups.body.length>0,"missing backup");
     const r=await call(`admin/backups/${backups.body[0].id}`,"POST",undefined,visitor,true);assert(r.status===200&&r.body.id!==examId&&r.body.questionCount===1,"restore");
   });
+  const answerPair=[{text:"Верный",correct:true},{text:"Неверный",correct:false}];
+  const bank=async(id:number)=>(await call(`admin/questions?examId=${id}`,"GET",undefined,visitor,true)).body as {id:number;blockId:number;number:number}[];
+  await check("bulk question actions: move to block, move to exam, delete with backup",async()=>{
+    const make=async(text:string,blockId:number,number:number)=>{
+      const r=await call("admin/questions","POST",{examId,text,blockId,number,answers:answerPair},visitor,true);
+      assert(r.status===201,`create question ${text}`);return r.body.id as number;
+    };
+    const baseline=(await bank(examId)).length;
+    const a=await make("Массовый A",2,1),b=await make("Массовый B",2,2),c=await make("Массовый C",3,1);
+    const bulk=(input:Record<string,unknown>)=>call("admin/questions/bulk","POST",{examId,...input},visitor,true);
+    let r=await bulk({action:"move-block",ids:[a,b],blockId:3});
+    assert(r.status===200&&r.body.count===2,"move-block count");
+    const block3=(await bank(examId)).filter(q=>q.blockId===3).map(q=>q.number).sort((x,y)=>x-y);
+    assert(JSON.stringify(block3)==="[1,2,3]","move-block must append with consecutive numbers");
+    r=await bulk({action:"move-block",ids:[a,b],blockId:3});
+    assert(r.status===200&&r.body.count===0,"repeated move-block must be a no-op");
+    const target=await call("admin/exams","POST",{name:"Целевой тест для переноса"},visitor,true);assert(target.status===201,"create target exam");
+    r=await bulk({action:"move-exam",ids:[c],targetExamId:target.body.id});
+    assert(r.status===200&&r.body.count===1,"move-exam count");
+    const moved=await bank(target.body.id);
+    assert(moved.length===1&&moved[0].id===c&&moved[0].blockId===3&&moved[0].number===1,"moved question keeps block and gets number 1");
+    assert((await bulk({action:"move-exam",ids:[a],targetExamId:examId})).status===400,"moving into the same exam must be rejected");
+    assert((await bulk({action:"explode",ids:[a]})).status===400,"unknown action must be rejected");
+    assert((await bulk({action:"delete",ids:[]})).status===400,"empty selection must be rejected");
+    assert((await bulk({action:"delete",ids:[moved[0].id]})).status===404,"ids from another exam must not be deleted");
+    r=await bulk({action:"delete",ids:[a,b]});
+    assert(r.status===200&&r.body.count===2&&r.body.backupId,"bulk delete reports count and backup");
+    assert((await bank(examId)).length===baseline,"only the bulk-created questions were removed");
+    assert((await call("admin/backups","GET",undefined,visitor,true)).body.some((x:{id:number})=>x.id===r.body.backupId),"bulk delete backup is listed");
+  });
+  await check("deleting an exam keeps a restorable backup and removes its questions",async()=>{
+    const created=await call("admin/exams","POST",{name:"Удаляемый тест"},visitor,true);assert(created.status===201,"create exam");
+    const tid=created.body.id as number;
+    assert((await call("admin/questions","POST",{examId:tid,text:"Вопрос для удаления",blockId:1,number:1,answers:answerPair},visitor,true)).status===201,"create question");
+    const removed=await call(`admin/exams/${tid}`,"DELETE",undefined,visitor,true);
+    assert(removed.status===200&&removed.body.backupId,"delete exam returns backup id");
+    assert((await call("exams")).body.every((e:{id:number})=>e.id!==tid),"deleted exam is still listed");
+    assert((await bank(tid)).length===0,"questions of the deleted exam must be gone");
+    const restored=await call(`admin/backups/${removed.body.backupId}`,"POST",undefined,visitor,true);
+    assert(restored.status===200&&restored.body.questionCount===1&&restored.body.id!==tid,"restore from deletion backup");
+    assert((await call(`admin/exams/${tid}`,"DELETE",undefined,visitor,true)).status===404,"deleting a missing exam must be 404");
+  });
+  await check("results are private per visitor and filterable by name, exam and period",async()=>{
+    const own=await call("results");
+    assert(own.status===200&&own.body.length===1&&own.body[0].percentage===100,"own completed result");
+    assert((await call("results",undefined,undefined,crypto.randomUUID())).body.length===0,"strangers must not see others' results");
+    assert((await call(`results?name=${encodeURIComponent("Тестовый")}`)).body.length===1,"name filter match");
+    assert((await call(`results?name=${encodeURIComponent("Нет такого")}`)).body.length===0,"name filter miss");
+    assert((await call("results?name=%25")).body.length===0,"LIKE wildcards in name must be escaped");
+    assert((await call("results?from=2026-13-45")).status===400,"invalid date must be rejected");
+    assert((await call("results?from=2026-05-02&to=2026-05-01")).status===400,"reversed period must be rejected");
+    assert((await call(`admin/stats?exam=${examId}`,"GET",undefined,visitor,true)).body.length===1,"admin stats exam filter");
+  });
   await check("logout revokes admin session",async()=>{await call("admin/logout","POST",undefined,visitor,true);assert((await call("admin/questions","GET",undefined,visitor,true)).status===401,"token not revoked");});
   console.log(`ALL ${count} local integration checks passed.`);
 } finally { await closeDb(); }
