@@ -47,10 +47,12 @@ src/
   components/                 компоненты экранов, админ-панели, статистики, UI-кит и PWA-обвязка
   lib/                        API-клиент с fallback-логикой, разбор Excel, генерация PDF/Excel-отчётов
 supabase/
-  migrations/                 SQL-схема PostgreSQL (банки, попытки, снимки, резервные копии, сессии)
+  migrations/                 SQL-схема PostgreSQL (банки, попытки, снимки, резервные копии, сессии) и правила работы с ней
   functions/portal/           боевой HTTP API на Deno 2 + Drizzle ORM + интеграционные тесты
+    lib/store.ts              публичный вход слоя данных; реализация — в lib/store/ (exams, backups, questions, attempts, …)
 bot/
-  bot.py                      Telegram-бот мониторинга и администрирования (Python stdlib + SQLite)
+  bot.py                      точка входа Telegram-бота мониторинга и администрирования (Python stdlib + SQLite)
+  ktpp_bot/                   модули бота: конфигурация, хранилище, клиент API, интерфейс, логика, самопроверка
 tests/                        модульные тесты API-клиента, регрессии бота и сценарии Playwright
 .github/workflows/checks.yml  изолированный CI: линт, типизация, Playwright UI и тесты Deno + Postgres 17
 ```
@@ -58,6 +60,8 @@ tests/                        модульные тесты API-клиента, 
 ---
 
 ## Локальный запуск
+
+Требуется: Node.js 22+, Python 3.12+ (бот и его тесты); для API и его интеграционных тестов — Deno 2 и PostgreSQL 17 (с `psql`).
 
 ### 1. Фронтенд
 

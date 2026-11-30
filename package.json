@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "node --test tests/api-client.test.mjs",
     "test:bot": "python3 bot/bot.py --selftest && python3 -m unittest discover -s tests -p \"test_*.py\"",
-    "build:test": "NEXT_PUBLIC_API_BASE=/test-api NEXT_PUBLIC_API_FALLBACKS= next build",
+    "build:test": "node scripts/build-test.mjs",
     "test:ui": "node tests/run-ui.mjs",
     "check": "npm run lint && next typegen && npm run typecheck && npm run test:unit && npm run test:bot"
   },
