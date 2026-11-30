@@ -604,7 +604,82 @@ tbody tr:hover { background: #f1f6fd; }
   .brand strong { font-size: 1.5rem; }
 }
 
+/* ── Левая панель без системного ползунка, тонкие полосы прокрутки везде ─── */
+* { scrollbar-width: thin; scrollbar-color: #bccbe2 transparent; }
+.sidebar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; }
+.sidebar::-webkit-scrollbar { display: none; }
+/* Низкое окно: убираем необязательное, чтобы панель обычно помещалась без прокрутки. */
+@media (max-height: 940px) {
+  .trust-card { display: none; }
+  .sidebar-body { padding-top: 20px; padding-bottom: 12px; }
+  .nav-item { min-height: 50px; }
+  .info-label { margin-top: 22px; }
+}
+@media (max-height: 720px) {
+  .brand { height: 84px; }
+  .nav-item { min-height: 46px; }
+  .sidebar-bottom { padding-top: 12px; }
+  .admin-link { margin-top: 10px; }
+  .sidebar-copyright { margin-top: 8px; }
+}
+
+/* ── Фон страниц: мягкий свет и едва заметная точечная сетка ──────────────── */
+body {
+  background:
+    radial-gradient(900px 520px at 88% -6%, rgb(110 160 232 / 0.2), transparent 62%),
+    radial-gradient(760px 560px at -8% 38%, rgb(150 200 236 / 0.16), transparent 62%),
+    radial-gradient(700px 500px at 62% 112%, rgb(120 170 230 / 0.13), transparent 60%),
+    var(--surface);
+  background-attachment: fixed;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgb(36 84 164 / 0.13) 1px, transparent 1.4px); background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 62%); mask-image: linear-gradient(180deg, #000 0%, transparent 62%);
+}
+
+/* ── Герой: многослойный фон и иллюстрация с плашками ─────────────────────── */
+.hero {
+  background:
+    radial-gradient(560px 360px at 76% 34%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(660px 430px at -4% 108%, rgb(96 148 224 / 0.3), transparent 65%),
+    radial-gradient(430px 300px at 100% 0%, rgb(255 233 179 / 0.32), transparent 70%),
+    linear-gradient(118deg, #eaf2fe 0%, #dce9fb 52%, #cfe1f8 100%);
+  box-shadow: var(--shadow-1), inset 0 1px 0 rgb(255 255 255 / 0.75);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(rgb(36 84 164 / 0.17) 1.2px, transparent 1.6px); background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(540px 350px at 80% 42%, #000, transparent 76%); mask-image: radial-gradient(540px 350px at 80% 42%, #000, transparent 76%);
+}
+.architecture { filter: drop-shadow(0 22px 28px rgb(46 84 150 / 0.16)); opacity: 1; }
+.art-cloud { animation: cloud-drift 18s ease-in-out infinite alternate; }
+.art-cloud-b { animation-duration: 24s; animation-delay: -7s; animation-direction: alternate-reverse; }
+.hero-chips { position: absolute; inset: 0; z-index: 3; }
+.hero-chip {
+  position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  background: rgb(255 255 255 / 0.84); backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.95); border-radius: 18px;
+  box-shadow: 0 16px 36px -16px rgb(28 47 78 / 0.38), 0 2px 6px rgb(28 47 78 / 0.06); color: #1f3350;
+  animation: chip-enter 0.9s var(--ease-spring) backwards, chip-float 7s ease-in-out 1.6s infinite;
+}
+.chip-score { right: 2%; bottom: 16%; animation-delay: 1s, 1.6s; }
+.chip-progress { left: 12%; top: 13%; flex-direction: column; align-items: flex-start; gap: 8px; width: 176px; animation-delay: 1.25s, 2.8s; }
+.chip-saved { left: 7%; bottom: 8%; color: #1f6b4f; font-weight: 600; font-size: 0.9375rem; animation-delay: 1.5s, 4s; }
+.chip-saved svg { color: #2f8a70; }
+.chip-ring { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: conic-gradient(var(--blue) 92%, #dbe5f3 0); }
+.chip-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff; }
+.chip-ring strong { position: relative; font-size: 0.9375rem; color: #1b4690; }
+.chip-score b { display: block; font-size: 0.9375rem; color: var(--ink); }
+.chip-score small, .chip-progress small { font-size: 0.8125rem; color: #4d5d77; }
+.chip-bar { display: block; width: 100%; height: 8px; border-radius: 8px; background: #dfe8f5; overflow: hidden; }
+.chip-bar i { display: block; width: 35%; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #4a82d4, #2454a4); animation: bar-fill 2.4s var(--ease-out) 1.6s backwards; }
+@media (max-width: 1279px) { .hero-chips { display: none; } }
+@keyframes cloud-drift { from { transform: translateX(-12px); } to { transform: translateX(16px); } }
+@keyframes chip-enter { from { opacity: 0; transform: translateY(18px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes chip-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes bar-fill { from { width: 0; } to { width: 35%; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-copy > *, .hero-art, .hero-art .architecture, .metric-card, .question-stage, .review-card, .result-hero, .answer-choice.chosen, .status-dot, .updating-bar, .skeleton { animation: none !important; }
+  .hero-copy > *, .hero-art, .hero-art .architecture, .metric-card, .question-stage, .review-card, .result-hero, .answer-choice.chosen, .status-dot, .updating-bar, .skeleton, .art-cloud, .hero-chip, .chip-bar i { animation: none !important; }
   .collapse, .collapse.is-open { transition: none; }
 }
