@@ -68,6 +68,16 @@ class BotRegression(unittest.TestCase):
         actions = self.callback('ap:allow:444', 111)
         self.assertTrue(any(str(a.get('chat_id')) == '444' and 'Доступ открыт' in a.get('text', '') for a in actions))
 
+    def test_applicant_name_is_html_escaped_everywhere(self):
+        evil = '<a href="https://evil.example">click</a>'
+        self.bot.on_message({'chat': {'id': 555, 'type': 'private'}, 'from': {'id': 555, 'first_name': evil}, 'text': '/start'})
+        self.assertNotIn('<a href', self.bot.access_card())
+        self.assertIn('&lt;a href', self.bot.access_card())
+        actions = self.callback('ap:allow:555', 111)
+        owner_texts = [a.get('text', '') for a in actions if str(a.get('chat_id', 111)) == '111']
+        self.assertTrue(owner_texts)
+        self.assertTrue(all('<a href' not in text for text in owner_texts))
+
     def test_no_owner_claim_without_secret(self):
         self.bot.cfg.owner = ''
         self.message('/start', 999, 'stranger')
