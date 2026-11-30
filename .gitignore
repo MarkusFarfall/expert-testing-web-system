@@ -21,3 +21,6 @@ __pycache__/
 *.pyc
 # Review artifacts
 .artifacts/
+
+# Supabase CLI local link state
+supabase/.temp/
