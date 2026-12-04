@@ -2,7 +2,7 @@
 
 Веб-платформа подготовки и аттестации экспертов. Поддерживает несколько независимых банков вопросов, тренировочный и экзаменационный режимы с таймером, историю попыток с разбором ошибок, выгрузку официальных ведомостей в PDF/Excel, панель администратора и отдельный Telegram-бот мониторинга.
 
-🔗 **Живая версия:** [https://markusfarfall.github.io/expert-testing-web-system]((https://markusfarfall.github.io/expert-testing-web-system/))
+🔗 **Живая версия:** https://expert-testing.vrcci.ru/
 
 **Стек:** Next.js 16 · React 19 · TypeScript 5.9 · Tailwind CSS 4 · Deno 2 (Edge / HTTP API) · PostgreSQL · Drizzle ORM · Python 3 (Telegram-бот) · Playwright
 
