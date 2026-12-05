@@ -59,6 +59,44 @@ h1, h2, h3, h4 { color: var(--ink); }
 .admin-link { font-size: 0.9375rem; color: #55657d; min-height: 44px; }
 .sidebar-copyright { font-size: 0.8125rem; color: #66758c; }
 
+/* Компактная панель — только на десктопе; мобильный drawer остаётся независимым. */
+.sidebar-toggle { display: none; }
+@media (min-width: 1100px) {
+  .sidebar { overflow-x: hidden; transition: width 0.3s var(--ease-out); }
+  .main-area { transition: margin-left 0.3s var(--ease-out); }
+  .sidebar-toggle { display: inline-flex; flex-shrink: 0; border: 1px solid var(--border); }
+  .sidebar-toggle:hover { color: var(--blue); background: var(--blue-soft); border-color: #c5d5ee; }
+  .brand { transition: padding 0.3s var(--ease-out), gap 0.3s var(--ease-out); }
+  .brand-emblem, .nav-item > svg, .admin-link > svg { flex-shrink: 0; }
+  .sidebar-body { transition: padding 0.3s var(--ease-out); }
+  .sidebar-section-label {
+    height: 1.6em; overflow: hidden; white-space: nowrap;
+    transition: height 0.3s var(--ease-out), margin 0.3s var(--ease-out), opacity 0.15s;
+  }
+  .brand-copy, .nav-label, .admin-label { animation: sidebar-label-in 0.2s var(--ease-out); }
+  .sidebar-collapsed { --sidebar-w: 88px; }
+  .sidebar-collapsed .sidebar-toggle { color: var(--blue); background: var(--blue-soft); border-color: #c5d5ee; }
+  .sidebar-collapsed .brand { padding-inline: 22px; gap: 0; }
+  .sidebar-collapsed .brand-copy,
+  .sidebar-collapsed .nav-label,
+  .sidebar-collapsed .admin-label,
+  .sidebar-collapsed .admin-external-icon,
+  .sidebar-collapsed .trust-card,
+  .sidebar-collapsed .sidebar-copyright { display: none; }
+  .sidebar-collapsed .sidebar-body { padding-inline: 12px; }
+  .sidebar-collapsed .sidebar-section-label { height: 0; margin: 0 12px; opacity: 0; }
+  .sidebar-collapsed .info-label { height: 1px; margin: 22px 12px; opacity: 1; color: transparent; background: var(--border); }
+  .sidebar-collapsed .nav-item { justify-content: center; gap: 0; padding-inline: 0; }
+  .sidebar-collapsed .nav-item:hover { transform: none; }
+  .sidebar-collapsed .nav-item.active::before { left: -12px; }
+  .sidebar-collapsed .sidebar-bottom { padding: 16px 12px; }
+  .sidebar-collapsed .admin-link { justify-content: center; gap: 0; min-height: 48px; margin-top: 0; border-radius: 14px; }
+  .sidebar-collapsed .admin-link:hover, .sidebar-collapsed .admin-link.active { background: var(--blue-soft); color: var(--blue); }
+}
+@keyframes sidebar-label-in { from { opacity: 0; } to { opacity: 1; } }
+/* globals.css уже отключает анимации и переходы при prefers-reduced-motion. */
+@media print { .main-area { margin-left: 0; } }
+
 /* ── Верхняя панель, хлебные крошки, подвал ───────────────────────────────── */
 .topbar { height: 96px; padding: 0 var(--gutter); }
 .topbar-eyebrow { font-size: 0.8125rem; letter-spacing: 0.02em; color: #62728a; font-weight: 500; }
